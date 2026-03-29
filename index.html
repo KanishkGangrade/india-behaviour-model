@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Behavioural Reality Model</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --card: #12121a;
+  --card-hover: #1a1a24;
+  --border: #1e1e2a;
+  --text: #e8e6e3;
+  --text-muted: #8a8a9a;
+  --accent1: #e85d3a;
+  --accent2: #f5a623;
+  --accent3: #4ecdc4;
+  --accent4: #7b68ee;
+  --accent5: #ff6b9d;
+  --accent6: #45b7d1;
+  --accent7: #96ceb4;
+  --accent8: #c4a35a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', -apple-system, sans-serif; line-height: 1.5; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+
+h1 { font-size: 26px; font-weight: 700; letter-spacing: -1px; margin-bottom: 4px; }
+h1 + p { color: var(--text-muted); font-size: 12px; }
+
+.tabs { display: flex; gap: 4px; margin: 24px 0; overflow-x: auto; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.tab-btn {
+  background: var(--card); color: var(--text-muted); border: 1px solid var(--border);
+  border-radius: 6px 6px 0 0; padding: 8px 16px; font-size: 12.5px; cursor: pointer;
+  font-weight: 500; white-space: nowrap; font-family: inherit; transition: all 0.15s;
+}
+.tab-btn.active { background: var(--accent3); color: #000; border-color: var(--accent3); font-weight: 700; }
+.tab-btn:hover:not(.active) { background: var(--card-hover); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.section-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+.section-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 24px; }
+
+.stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px 20px; flex: 1 1 180px; min-width: 160px;
+}
+.stat-label { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.stat-value { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.stat-sub { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+.card-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; font-weight: 600; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+.thesis-box {
+  padding: 14px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px;
+}
+.thesis-label { color: var(--accent3); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.thesis-text { color: var(--text-muted); font-size: 12.5px; line-height: 1.55; }
+
+.chart-container { position: relative; width: 100%; }
+
+.seg-btn {
+  background: var(--card); color: var(--text-muted); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 14px; font-size: 12px; cursor: pointer;
+  font-family: inherit; transition: all 0.2s; margin: 0 6px 6px 0;
+}
+.seg-btn.active { font-weight: 700; }
+
+.detail-block { margin-bottom: 14px; }
+.detail-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-weight: 600; }
+.detail-text { color: var(--text-muted); font-size: 12.5px; line-height: 1.55; }
+.detail-item { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; padding: 3px 0; border-bottom: 1px solid var(--border); }
+
+.econ-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px; cursor: pointer; transition: all 0.2s;
+}
+.econ-card:hover { border-color: var(--accent3); }
+.econ-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.econ-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.econ-pct { font-size: 20px; font-weight: 700; }
+.econ-income { color: var(--accent2); font-size: 11px; margin-bottom: 4px; }
+.econ-desc { color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.econ-details { margin-top: 12px; padding: 12px; background: var(--bg); border-radius: 6px; border: 1px solid var(--border); display: none; }
+.econ-details.open { display: block; }
+.econ-detail-line { font-size: 11px; color: var(--text-muted); line-height: 1.6; margin-bottom: 2px; }
+.econ-detail-line span { color: var(--accent3); }
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: center; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 600; }
+th:first-child { text-align: left; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+td:first-child { text-align: left; font-weight: 500; }
+
+.crossmap-q { padding: 14px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; }
+.crossmap-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.crossmap-question { color: var(--text); font-size: 13px; font-weight: 500; flex: 1; margin-right: 12px; }
+.crossmap-estimate { color: var(--accent2); font-size: 18px; font-weight: 700; flex-shrink: 0; }
+.crossmap-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+.crossmap-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent3), var(--accent2)); }
+.crossmap-source { color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+
+.driver-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.driver-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.driver-name { font-size: 13px; font-weight: 600; }
+.driver-score { font-size: 16px; font-weight: 700; }
+.driver-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 8px; }
+.driver-fill { height: 100%; border-radius: 2px; }
+.driver-desc { color: var(--text-muted); font-size: 12px; line-height: 1.55; }
+
+.synth-item { padding: 12px; background: var(--bg); border-radius: 6px; margin-bottom: 8px; border: 1px solid var(--border); }
+.synth-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.synth-name { font-size: 13px; font-weight: 600; }
+.synth-pct { font-weight: 700; }
+.synth-note { color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+
+.insight-card { padding: 14px; background: var(--bg); border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border); }
+.insight-title { color: var(--accent2); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.insight-text { color: var(--text-muted); font-size: 12.5px; line-height: 1.6; }
+
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; vertical-align: middle; margin-right: 6px; flex-shrink: 0; }
+
+.method-note { color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+
+canvas { max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>India Behavioural Reality Model</h1>
+  <p>A field-usable segmentation of 1.45B people — behaviour × economics × infrastructure × power</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+    <button class="tab-btn" onclick="showTab('behaviour')">Behavioural Segments</button>
+    <button class="tab-btn" onclick="showTab('economic')">Economic Tiers</button>
+    <button class="tab-btn" onclick="showTab('crossmap')">Cross-Map</button>
+    <button class="tab-btn" onclick="showTab('scenarios')">Scenarios</button>
+    <button class="tab-btn" onclick="showTab('drivers')">Structural Drivers</button>
+    <button class="tab-btn" onclick="showTab('synthesis')">Synthesis</button>
+  </div>
+
+  <!-- OVERVIEW TAB -->
+  <div id="tab-overview" class="tab-content active">
+    <h2 class="section-title">India Behavioural Reality Model</h2>
+    <p class="section-sub">A hard-edged, field-usable segmentation of India's 1.45 billion people — explaining why bad public behaviour cuts across every class, and why simplistic "rich = civilized, poor = uncivilized" framing is empirically wrong.</p>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Population</div><div class="stat-value" style="color:var(--accent3)">1.45B</div><div class="stat-sub">2024 est.</div></div>
+      <div class="stat-card"><div class="stat-label">Urban</div><div class="stat-value" style="color:var(--accent2)">36.9%</div><div class="stat-sub">~535M people</div></div>
+      <div class="stat-card"><div class="stat-label">Informal Workforce</div><div class="stat-value" style="color:var(--accent1)">~90%</div><div class="stat-sub">~540M workers</div></div>
+      <div class="stat-card"><div class="stat-label">Without Toilet</div><div class="stat-value" style="color:var(--accent5)">12.5%</div><div class="stat-sub">~162M people</div></div>
+      <div class="stat-card"><div class="stat-label">Challans Unpaid</div><div class="stat-value" style="color:#ff4444">75%</div><div class="stat-sub">₹9,000 Cr uncollected (2024)</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Behavioural Segments</div>
+        <div class="chart-container"><canvas id="overviewBehPie" height="280"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Economic Tiers</div>
+        <div class="chart-container"><canvas id="overviewEconPie" height="280"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Core Thesis</div>
+      <div class="grid-2">
+        <div class="thesis-box"><div class="thesis-label">Poor people break rules because</div><div class="thesis-text">infrastructure doesn't exist. No toilet, no footpath, no dustbin = no compliance possible. ~22% of the population lives in this reality.</div></div>
+        <div class="thesis-box"><div class="thesis-label">Middle-income people break rules because</div><div class="thesis-text">habit, speed, and social normalization. "Everyone does it" is the operating logic. The largest segment (28%) bends rules opportunistically.</div></div>
+        <div class="thesis-box"><div class="thesis-label">Rich people break rules because</div><div class="thesis-text">they're insulated from consequences. 5% are power-backed and functionally immune. Another 8% have opted out of public systems entirely.</div></div>
+        <div class="thesis-box"><div class="thesis-label">Disciplined people exist in every class</div><div class="thesis-text">14% of India follows rules regardless of enforcement. They span rickshaw pullers to CEOs. They're the minority everywhere — but they exist everywhere.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEHAVIOUR TAB -->
+  <div id="tab-behaviour" class="tab-content">
+    <h2 class="section-title">Step 1: Behavioural Segmentation</h2>
+    <p class="section-sub">7 sharply defined behavioural categories covering India's entire population. Click any segment.</p>
+    <div id="seg-buttons"></div>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card" id="seg-detail"></div>
+      <div>
+        <div class="card"><div class="card-title">Income Distribution Within Segment</div><canvas id="segIncomeChart" height="200"></canvas></div>
+        <div class="card"><div class="card-title">All Segments — Population Share</div><canvas id="segAllChart" height="220"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECONOMIC TAB -->
+  <div id="tab-economic" class="tab-content">
+    <h2 class="section-title">Step 2: Economic Segmentation</h2>
+    <p class="section-sub">6 tiers defined by lived reality. Only ~10.75% of India's workforce earns >₹5L/year. Median household income ≈ ₹10,000/month.</p>
+    <div class="card"><canvas id="econBarChart" height="240"></canvas></div>
+    <div class="grid-2" id="econ-cards"></div>
+  </div>
+
+  <!-- CROSSMAP TAB -->
+  <div id="tab-crossmap" class="tab-content">
+    <h2 class="section-title">Step 3: Cross-Mapping — Behaviour × Income</h2>
+    <p class="section-sub">Heuristic estimates — no census captures this intersection. Inferred from enforcement data, field observations, and structural reasoning.</p>
+    <div class="card">
+      <div class="card-title">Income Composition Within Each Behavioural Segment (%)</div>
+      <div style="overflow-x:auto" id="crossmap-table"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Key Cross-Map Questions</div>
+      <div id="crossmap-questions"></div>
+    </div>
+  </div>
+
+  <!-- SCENARIOS TAB -->
+  <div id="tab-scenarios" class="tab-content">
+    <h2 class="section-title">Step 4: Public-Life Scenario Validation</h2>
+    <p class="section-sub">Testing the model against common Indian scenarios. Which segments dominate, and what's the real driver?</p>
+    <div id="scenario-buttons" style="margin-bottom:16px"></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title" id="scenario-chart-title">Segment Contribution</div><canvas id="scenarioChart" height="250"></canvas></div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center"><div class="detail-label" style="color:var(--accent1)">Root Cause Analysis</div><p class="detail-text" id="scenario-driver" style="font-size:13px;line-height:1.7;margin-top:10px"></p></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">All Scenarios — Dominant Segments</div>
+      <div style="overflow-x:auto" id="scenario-table"></div>
+    </div>
+  </div>
+
+  <!-- DRIVERS TAB -->
+  <div id="tab-drivers" class="tab-content">
+    <h2 class="section-title">Step 5: Structural Explanation</h2>
+    <p class="section-sub">8 structural forces that explain Indian public behaviour better than any moral framework.</p>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card"><div class="card-title">Impact Radar</div><canvas id="driverRadar" height="320"></canvas></div>
+      <div class="card"><div class="card-title">Impact Ranking</div><canvas id="driverBar" height="320"></canvas></div>
+    </div>
+    <div id="driver-cards"></div>
+  </div>
+
+  <!-- SYNTHESIS TAB -->
+  <div id="tab-synthesis" class="tab-content">
+    <h2 class="section-title">Step 6: Final Synthesis</h2>
+    <p class="section-sub">Summary tables, dominant segments, most disruptive segments, and counterintuitive findings.</p>
+    <div class="grid-2" style="margin-bottom:24px">
+      <div class="card">
+        <div class="card-title" style="color:var(--accent1)">3 Most Dominant Segments (by volume)</div>
+        <div class="synth-item"><div class="synth-header"><span class="synth-name">1. Opportunistic Rule-Benders</span><span class="synth-pct" style="color:var(--accent1)">28%</span></div><div class="synth-note">Largest segment. Behaviour is entirely context-dependent. Put a camera and they comply. Remove it and they don't. Highest enforcement ROI.</div></div>
+        <div class="synth-item"><div class="synth-header"><span class="synth-name">2. Infrastructure-Constrained</span><span class="synth-pct" style="color:var(--accent1)">22%</span></div><div class="synth-note">Not a mindset problem — a systems problem. Every toilet built, footpath laid, dustbin placed directly converts someone from this segment to compliant.</div></div>
+        <div class="synth-item"><div class="synth-header"><span class="synth-name">3. Habitual Rule-Breakers</span><span class="synth-pct" style="color:var(--accent1)">18%</span></div><div class="synth-note">Hardest to change — behaviour is identity-level, not situational. Exists across all income tiers.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--accent5)">3 Most Disruptive Segments (by impact)</div>
+        <div class="synth-item"><div class="synth-header"><span class="synth-name">1. Power-Backed Exception-Makers</span><span class="synth-pct" style="color:var(--accent5)">5%</span></div><div class="synth-note">Only 5% by headcount but outsized in damage. Every time an MLA's car runs a red light, it teaches 100,000 people that rules are for the powerless.</div></div>
+        <div class="synth-item"><div class="synth-header"><span class="synth-name">2. Newly Mobile / Status-Anxious</span><span class="synth-pct" style="color:var(--accent5)">5%</span></div><div class="synth-note">Fastest-growing. India adds 2.3Cr+ new vehicles/year. First-time drivers from tier-2/3 are highest per-capita challan recipients.</div></div>
+        <div class="synth-item"><div class="synth-header"><span class="synth-name">3. Habitual Rule-Breakers</span><span class="synth-pct" style="color:var(--accent5)">18%</span></div><div class="synth-note">Creates social proof that makes opportunistic benders worse. They normalize disorder.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4)">5 Counterintuitive Insights</div>
+      <div id="insights-container"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Methodology Note</div>
+      <p class="method-note">All percentage estimates are heuristic. India does not conduct a census of civic behaviour. Estimates triangulated from: PLFS 2023-24, MoRTH road accident/challan data (2022-24), NFHS-5 sanitation data (2021), HCES 2022-23, World Bank indicators, Pew Research income estimates, ILO India Employment Report 2024, and field enforcement reporting. This is a working model, not a census category.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const COLORS = ['#e85d3a','#f5a623','#4ecdc4','#7b68ee','#ff6b9d','#45b7d1','#96ceb4','#c4a35a'];
+
+const segments = [
+  { name:"Habitual Rule-Breakers", pct:18, color:'#e85d3a',
+    mindset:"Rules are for other people. Breaking them is the default, not the exception.",
+    behaviours:["Wrong-side driving as standard shortcut","Spitting from car/auto windows","Parking on footpaths","Red-light jumping when no camera visible","Littering without thought"],
+    enforcement:"Low fear of consequences. Either too small to attract police attention or well-connected enough to avoid it. Challan recovery rate nationally is under 30%.",
+    examples:"The auto driver who reverses on a highway. The SUV owner who parks on a zebra crossing. The pan-chewing office worker who spits from a moving vehicle. Cuts across every income tier.",
+    income:{poor:30,lower_mid:35,upper_mid:25,affluent:10}},
+  { name:"Opportunistic Rule-Benders", pct:28, color:'#f5a623',
+    mindset:"I follow rules when convenient or when I might get caught. Otherwise, why bother?",
+    behaviours:["Wears helmet only near checkpoints","Follows lanes on highways, ignores them in cities","Uses phone while driving at red lights","Disposes waste properly at home, litters outside","Queue-cuts when enforcement is weak"],
+    enforcement:"Highly responsive to perceived probability of punishment. Behaviour changes near CCTV cameras, at toll plazas, or in well-policed zones. This is the largest segment.",
+    examples:"IT professional who stops at red lights in Bangalore but runs them in his hometown. Middle-class family that keeps house spotless but throws garbage in empty lots.",
+    income:{poor:20,lower_mid:35,upper_mid:30,affluent:15}},
+  { name:"Infrastructure-Constrained", pct:22, color:'#4ecdc4',
+    mindset:"I'd follow rules if there were rules to follow. There's no footpath, no toilet, no dustbin, no lane marking.",
+    behaviours:["Open urination/defecation where no public toilet exists","Walking on roads with no sidewalks","Dumping waste where no collection system exists","Jaywalking where no crossing infrastructure","Street-vending in 'illegal' spots because no legal vending zones"],
+    enforcement:"Not about enforcement — about absence of alternatives. 12.5% of households lack a toilet. Most Indian roads lack functional sidewalks.",
+    examples:"Migrant construction worker who urinates on highway dividers (no toilet within 500m). Slum household that dumps waste in drains (no daily collection).",
+    income:{poor:60,lower_mid:30,upper_mid:8,affluent:2}},
+  { name:"Disciplined Rule-Followers", pct:14, color:'#7b68ee',
+    mindset:"I follow rules regardless of whether anyone is watching. It's how things should work.",
+    behaviours:["Full stop at red lights even at 2 AM","Carries waste to nearest bin","Waits in queues","Wears seatbelt/helmet always","Does not honk unless emergency"],
+    enforcement:"Self-policing. Doesn't need external enforcement. Often frustrated by surroundings. Exists across all income tiers.",
+    examples:"Auto driver who refuses to go wrong-side even when passengers insist. Government school teacher who queues at railway counter. Software engineer who wears helmet for a 200m ride.",
+    income:{poor:15,lower_mid:30,upper_mid:35,affluent:20}},
+  { name:"Power-Backed Exception-Makers", pct:5, color:'#ff6b9d',
+    mindset:"Rules are for the powerless. My connections, money, or position make me exempt.",
+    behaviours:["Uses political sirens/beacons illegally","Double-parks luxury vehicles with impunity","Encroaches public land","Sends minors to drive","Openly flouts building/pollution codes"],
+    enforcement:"Functionally immune. Local police won't act. Municipal officials look away. Small by headcount but massive in demonstration effect.",
+    examples:"Builder who encroaches forest land. MLA's son driving without license. Factory owner dumping effluent in river.",
+    income:{poor:2,lower_mid:8,upper_mid:30,affluent:60}},
+  { name:"Insulated Private-System Users", pct:8, color:'#45b7d1',
+    mindset:"I've opted out of public systems entirely. I don't break rules — I don't encounter them.",
+    behaviours:["Gated community, private roads","Chauffeur-driven, no personal traffic enforcement","Private waste, water, security","International school, private hospitals","May not know what public rules exist"],
+    enforcement:"Irrelevant. Not because they're above the law but because daily life doesn't intersect with public systems.",
+    examples:"Billionaire family in Lutyens Delhi. Senior corporate executive in a Hiranandani township. Expat in serviced apartment.",
+    income:{poor:0,lower_mid:2,upper_mid:25,affluent:73}},
+  { name:"Newly Mobile / Status-Anxious", pct:5, color:'#96ceb4',
+    mindset:"I just got a car / moved to the city / got money. I'm still figuring out how things work here.",
+    behaviours:["Aggressive honking","Poor lane discipline from unfamiliarity","Over-speeding on new highways as novelty","Loud music, modified exhausts","Confrontational with parking attendants"],
+    enforcement:"Mixed. Often caught by e-challans they don't know how to check. Fastest-growing segment given rapid urbanization.",
+    examples:"First-generation car buyer from tier-3 town. Rural migrant family adjusting to urban apartment living. YouTube-influenced young drivers.",
+    income:{poor:10,lower_mid:45,upper_mid:35,affluent:10}},
+];
+
+const econTiers = [
+  { name:"Survival Economy", pct:22, income:"< ₹8,000/mo", color:'#e85d3a',
+    housing:"Kutcha/semi-pucca, slum, or no fixed address", transport:"Walking, cycle, shared auto, overcrowded bus",
+    publicDep:"100% dependent on public systems (PDS, govt hospital, public school)",
+    occupation:"Daily wage labour, street vending, domestic work, agricultural labour",
+    desc:"No buffer. One medical emergency = debt spiral. Includes ~162M people without toilet access."},
+  { name:"Subsistence Stable", pct:28, income:"₹8K–18K/mo", color:'#f5a623',
+    housing:"Pucca but small. Often joint family in 1-2 rooms", transport:"Two-wheeler (often without insurance), bus, train",
+    publicDep:"Heavily dependent. May use private tuition + govt school combo",
+    occupation:"MSME workers, small farmers, lower govt employees, skilled trades, gig workers",
+    desc:"Stable but fragile. Can absorb small shocks. Aspires to middle class markers."},
+  { name:"Emerging Middle", pct:25, income:"₹18K–50K/mo", color:'#4ecdc4',
+    housing:"Own flat/house or rented 2BHK+", transport:"Two-wheeler + occasional car/taxi. May own entry-level car",
+    publicDep:"Mixed. Private school, public hospital for serious stuff",
+    occupation:"Salaried private sector, small business owners, junior govt officers",
+    desc:"The aspirational backbone. Status-conscious. Most anxious about falling back down."},
+  { name:"Established Middle", pct:15, income:"₹50K–2L/mo", color:'#7b68ee',
+    housing:"Owned flat/independent house. May have car parking", transport:"Car ownership. May have driver. App-cab regular",
+    publicDep:"Minimal. Private hospital, private school",
+    occupation:"IT professionals, doctors, mid-senior corporate, successful business",
+    desc:"Can access private alternatives for most public services. Pays income tax."},
+  { name:"Affluent / Elite", pct:7, income:"₹2L–10L+/mo", color:'#ff6b9d',
+    housing:"Premium housing, gated communities, farmhouses", transport:"Multiple cars, chauffeur-driven, domestic flights routine",
+    publicDep:"Near-zero. Fully privatized life",
+    occupation:"Business owners, senior executives, top professionals, political families",
+    desc:"Functionally lives in a different country. Benchmarks against international standards."},
+  { name:"Ultra-Elite / Power-Holders", pct:3, income:"₹10L+/mo or asset-rich", color:'#45b7d1',
+    housing:"Bungalows, farmhouses, multiple properties", transport:"Luxury fleet, helicopter, private jets for top tier",
+    publicDep:"Zero. Actually shapes public systems through influence",
+    occupation:"Industrialists, political leaders, top judiciary families, media owners",
+    desc:"Doesn't just avoid rules — influences what the rules are."},
+];
+
+const crossMapQuestions = [
+  { q:"Affluent Indians who are habitual or opportunistic rule-breakers", est:"55–65%", val:60, src:"Inferred from: parking behaviour in South Delhi/Mumbai, helmet compliance among car owners, and the fact that 75% of all e-challans go unpaid — wealthy offenders included." },
+  { q:"Lower-income Indians who are disciplined and order-seeking", est:"12–18%", val:15, src:"Observable in: auto/rickshaw drivers who maintain lane, domestic workers who queue at ration shops, rural communities with self-enforced sanitation norms." },
+  { q:"Public disorder driven by infrastructure failure vs. mindset", est:"40–50% infrastructure", val:45, src:"Based on: 12.5% households lack toilets, <15% cities have functional public toilet networks, <30% urban roads have usable footpaths." },
+  { q:"Visible indiscipline from newly mobile / status-insecure groups", est:"15–22%", val:18, src:"India added 2.3Cr+ new vehicles in FY24. First-time car owners from tier-2/3 are highest e-challan recipients." },
+  { q:"People whose behaviour changes based on punishment probability", est:"55–70%", val:62, src:"Combines opportunistic benders (28%) + parts of habitual + transitional. Helmet compliance jumps 3-4x in camera-enforcement cities." },
+];
+
+const scenarios = [
+  { name:"Red Light Jumping", segs:{Habitual:35,Opportunistic:40,Constrained:5,Transitional:15,Power:5}, driver:"Habit + Low enforcement probability. 75% of challans go unpaid. In cities without cameras, red-light compliance drops to <40%. Two-wheelers routinely run reds because cameras photograph number plates (hard to read on bikes)." },
+  { name:"Public Urination", segs:{Constrained:55,Habitual:20,Transitional:15,Opportunistic:10}, driver:"Infrastructure is the dominant cause. India has roughly 1 public toilet per 5,000–10,000 people in most cities. Even where toilets exist, they're often locked, broken, or charge ₹5–10. Men urinate in public across all classes." },
+  { name:"Littering", segs:{Habitual:30,Opportunistic:35,Constrained:20,Transitional:10,Power:5}, driver:"Normalization + Infrastructure gap. Most Indian streets lack dustbins within 50m. But even in areas with bins, littering persists because decades of habit haven't been broken." },
+  { name:"Wrong-Side Driving", segs:{Habitual:30,Opportunistic:25,Transitional:25,Constrained:10,Power:10}, driver:"Shortcut culture + Poor road design. Many roads lack median barriers or have exits placed illogically. Wrong-side driving caused 9,094 road fatalities in 2022." },
+  { name:"Queue-Cutting", segs:{Habitual:25,Opportunistic:30,Power:20,Transitional:15,Constrained:10}, driver:"Scarcity mindset + Status assertion. Queuing discipline improves dramatically in well-managed systems (metro, airports, Aadhaar centres with token systems)." },
+  { name:"Aggressive Honking", segs:{Habitual:25,Opportunistic:20,Transitional:30,Constrained:15,Power:10}, driver:"Cultural normalization + Anxiety. India's urban sound levels regularly exceed 80 dB. Honking is used as substitute for mirrors, lane discipline, and signals." },
+];
+
+const drivers = [
+  { name:"Weak Enforcement", impact:92, desc:"75% of e-challans unpaid. Police-to-population ratio is 1:700+ (recommended: 1:450). Traffic police often deployed for VIP movement, not traffic management." },
+  { name:"Low Perceived Cost", impact:88, desc:"Even after 2019 MV Act hike, actual fine collection is poor. Social cost of rule-breaking is near-zero. Nobody gets shamed for jumping a red light." },
+  { name:"Low Trust in Systems", impact:85, desc:"When people believe the system is rigged — that the powerful get away with everything — there's no moral incentive to comply." },
+  { name:"Inadequate Infrastructure", impact:82, desc:"12.5% households lack toilets. <30% urban roads have footpaths. Waste collection covers <50% of urban wards reliably." },
+  { name:"Rapid Urban Transition", impact:75, desc:"India is 36.9% urban but urbanizing fast. Cities designed for 5L now hold 20L. Infrastructure hasn't kept up." },
+  { name:"Crowding & Scarcity", impact:72, desc:"When 40 people compete for space on a bus designed for 25, rule-following becomes a competitive disadvantage. Scarcity rewards aggression." },
+  { name:"Status Anxiety", impact:70, desc:"Newly affluent segments use rule-breaking as status display. 'Main jaanta hoon' is a symptom of insecure power." },
+  { name:"Political Patronage", impact:68, desc:"Local political networks actively shield supporters from enforcement. Encroachment and pollution violations are tolerated when the violator is connected." },
+];
+
+const insights = [
+  { title:"Wealth does not buy civic sense — it buys escape from public systems", text:"The richest 10% aren't more rule-following; they simply encounter fewer public-system touchpoints. When they DO interact with public infrastructure (driving, parking), their violation rates are comparable to or worse than middle-income groups." },
+  { title:"The single largest 'cause' of visible public disorder is infrastructure absence, not bad character", text:"~40-50% of observed misbehaviour has a direct infrastructure explanation: no toilet, no dustbin, no footpath, no median barrier. Fixing infrastructure would reduce visible disorder by nearly half without changing a single mindset." },
+  { title:"Enforcement probability matters more than penalty severity", text:"The 2019 MV Act increased fines 5-10x. Helmet compliance barely changed. But cities with CCTV cameras (Hyderabad, Chandigarh) saw compliance jump 30-40% within months. People respond to detection probability, not fine amount." },
+  { title:"India's most disciplined public-behaviour segment is rural, not urban", text:"Rural communities with functional panchayat systems show higher compliance with community sanitation, water-use norms, and grazing boundaries than urban populations. Urban anonymity erodes social accountability." },
+  { title:"The 'demonstration effect' of elite impunity may be the single most corrosive factor", text:"When an MLA's car runs a red light with police escort, it tells 100,000 people: compliance is for the powerless. The 5% 'power-backed' segment is small by headcount but sets the behavioural ceiling for everyone else." },
+];
+
+// ============ CHART INSTANCES ============
+let charts = {};
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+// ============ TAB SWITCHING ============
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'overview') initOverview();
+  if (id === 'behaviour') initBehaviour(0);
+  if (id === 'economic') initEconomic();
+  if (id === 'crossmap') initCrossmap();
+  if (id === 'scenarios') initScenarios(0);
+  if (id === 'drivers') initDrivers();
+  if (id === 'synthesis') initSynthesis();
+}
+
+// ============ OVERVIEW ============
+function initOverview() {
+  destroyChart('overviewBehPie'); destroyChart('overviewEconPie');
+  charts.overviewBehPie = new Chart(document.getElementById('overviewBehPie'), {
+    type: 'doughnut',
+    data: { labels: segments.map(s=>s.name), datasets: [{ data: segments.map(s=>s.pct), backgroundColor: segments.map(s=>s.color), borderColor: '#0a0a0f', borderWidth: 2 }] },
+    options: { responsive: true, plugins: { legend: { position:'bottom', labels: { color:'#8a8a9a', font:{size:10}, boxWidth:10, padding:8 } } } }
+  });
+  charts.overviewEconPie = new Chart(document.getElementById('overviewEconPie'), {
+    type: 'doughnut',
+    data: { labels: econTiers.map(t=>t.name), datasets: [{ data: econTiers.map(t=>t.pct), backgroundColor: econTiers.map(t=>t.color), borderColor: '#0a0a0f', borderWidth: 2 }] },
+    options: { responsive: true, plugins: { legend: { position:'bottom', labels: { color:'#8a8a9a', font:{size:10}, boxWidth:10, padding:8 } } } }
+  });
+}
+
+// ============ BEHAVIOUR ============
+function initBehaviour(idx) {
+  const btnContainer = document.getElementById('seg-buttons');
+  btnContainer.innerHTML = segments.map((s,i) =>
+    `<button class="seg-btn ${i===idx?'active':''}" style="${i===idx?`background:${s.color};color:#fff;border-color:${s.color}`:''}" onclick="selectSegment(${i})">${s.name} (${s.pct}%)</button>`
+  ).join('');
+  renderSegmentDetail(idx);
+  renderSegmentCharts(idx);
+}
+
+function selectSegment(idx) { initBehaviour(idx); }
+
+function renderSegmentDetail(idx) {
+  const s = segments[idx];
+  document.getElementById('seg-detail').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <div class="dot" style="background:${s.color}"></div>
+      <h3 style="font-size:18px;flex:1">${s.name}</h3>
+      <span style="color:${s.color};font-size:22px;font-weight:700">${s.pct}%</span>
+    </div>
+    <div class="detail-block"><div class="detail-label" style="color:var(--accent3)">Core Mindset</div><div class="detail-text" style="font-style:italic">"${s.mindset}"</div></div>
+    <div class="detail-block"><div class="detail-label" style="color:var(--accent2)">Typical Public Behaviours</div>${s.behaviours.map(b=>`<div class="detail-item">→ ${b}</div>`).join('')}</div>
+    <div class="detail-block"><div class="detail-label" style="color:var(--accent1)">Enforcement Relationship</div><div class="detail-text">${s.enforcement}</div></div>
+    <div class="detail-block"><div class="detail-label" style="color:var(--accent4)">Daily Life Examples</div><div class="detail-text">${s.examples}</div></div>
+  `;
+}
+
+function renderSegmentCharts(idx) {
+  const s = segments[idx];
+  destroyChart('segIncomeChart'); destroyChart('segAllChart');
+  const incLabels = ['Poor','Lower-Mid','Upper-Mid','Affluent'];
+  const incData = [s.income.poor, s.income.lower_mid, s.income.upper_mid, s.income.affluent];
+  charts.segIncomeChart = new Chart(document.getElementById('segIncomeChart'), {
+    type:'bar', data:{ labels:incLabels, datasets:[{ data:incData, backgroundColor:s.color, borderRadius:4 }] },
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#8a8a9a',font:{size:11}},grid:{color:'#1e1e2a'}}, y:{ticks:{color:'#8a8a9a',font:{size:11},callback:v=>v+'%'},grid:{color:'#1e1e2a'}} } }
+  });
+  charts.segAllChart = new Chart(document.getElementById('segAllChart'), {
+    type:'bar', data:{ labels:segments.map(s=>s.name.split(' ')[0]), datasets:[{ data:segments.map(s=>s.pct), backgroundColor:segments.map(s=>s.color), borderRadius:4 }] },
+    options:{ indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#8a8a9a',font:{size:11},callback:v=>v+'%'},grid:{color:'#1e1e2a'}}, y:{ticks:{color:'#8a8a9a',font:{size:10}},grid:{color:'#1e1e2a'}} } }
+  });
+}
+
+// ============ ECONOMIC ============
+function initEconomic() {
+  destroyChart('econBarChart');
+  charts.econBarChart = new Chart(document.getElementById('econBarChart'), {
+    type:'bar', data:{ labels:econTiers.map(t=>t.name.length>15?t.name.slice(0,15)+'…':t.name), datasets:[{ data:econTiers.map(t=>t.pct), backgroundColor:econTiers.map(t=>t.color), borderRadius:4 }] },
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#8a8a9a',font:{size:10}},grid:{color:'#1e1e2a'}}, y:{ticks:{color:'#8a8a9a',font:{size:11},callback:v=>v+'%'},grid:{color:'#1e1e2a'}} } }
+  });
+  const container = document.getElementById('econ-cards');
+  container.innerHTML = econTiers.map((t,i) => `
+    <div class="econ-card" onclick="toggleEcon(${i})">
+      <div class="econ-header"><div class="econ-name"><div class="dot" style="background:${t.color}"></div>${t.name}</div><div class="econ-pct" style="color:${t.color}">${t.pct}%</div></div>
+      <div class="econ-income">${t.income}</div>
+      <div class="econ-desc">${t.desc}</div>
+      <div class="econ-details" id="econ-detail-${i}">
+        <div class="econ-detail-line"><span>Housing:</span> ${t.housing}</div>
+        <div class="econ-detail-line"><span>Transport:</span> ${t.transport}</div>
+        <div class="econ-detail-line"><span>Public Dependence:</span> ${t.publicDep}</div>
+        <div class="econ-detail-line"><span>Occupation:</span> ${t.occupation}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleEcon(i) {
+  const el = document.getElementById('econ-detail-'+i);
+  el.classList.toggle('open');
+}
+
+// ============ CROSSMAP ============
+function initCrossmap() {
+  const tableDiv = document.getElementById('crossmap-table');
+  const headers = ['Segment','Poor','Lower-Mid','Upper-Mid','Affluent'];
+  const colors = ['#e85d3a','#f5a623','#4ecdc4','#7b68ee'];
+  let html = '<table><thead><tr>';
+  headers.forEach((h,i) => html += `<th style="color:${i===0?'var(--text-muted)':colors[i-1]}">${h}</th>`);
+  html += '</tr></thead><tbody>';
+  segments.forEach(s => {
+    const vals = [s.income.poor, s.income.lower_mid, s.income.upper_mid, s.income.affluent];
+    html += `<tr><td><span class="dot" style="background:${s.color}"></span>${s.name} <span style="color:var(--text-muted);font-size:11px">(${s.pct}%)</span></td>`;
+    vals.forEach((v,j) => {
+      const intensity = Math.min(v/60,1);
+      const rgb = j===0?'232,93,58':j===1?'245,166,35':j===2?'78,205,196':'123,104,238';
+      html += `<td style="background:rgba(${rgb},${intensity*0.4});font-weight:${v>30?700:400}">${v}%</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  tableDiv.innerHTML = html;
+
+  const qDiv = document.getElementById('crossmap-questions');
+  qDiv.innerHTML = crossMapQuestions.map(q => `
+    <div class="crossmap-q">
+      <div class="crossmap-header"><span class="crossmap-question">${q.q}</span><span class="crossmap-estimate">${q.est}</span></div>
+      <div class="crossmap-bar"><div class="crossmap-fill" style="width:${q.val}%"></div></div>
+      <div class="crossmap-source">${q.src}</div>
+    </div>
+  `).join('');
+}
+
+// ============ SCENARIOS ============
+let currentScenario = 0;
+function initScenarios(idx) {
+  currentScenario = idx;
+  const btnDiv = document.getElementById('scenario-buttons');
+  btnDiv.innerHTML = scenarios.map((s,i) =>
+    `<button class="seg-btn ${i===idx?'active':''}" style="${i===idx?'background:var(--accent3);color:#000;border-color:var(--accent3)':''}" onclick="selectScenario(${i})">${s.name}</button>`
+  ).join('');
+  renderScenario(idx);
+  renderScenarioTable();
+}
+
+function selectScenario(idx) { initScenarios(idx); }
+
+function renderScenario(idx) {
+  const s = scenarios[idx];
+  const labels = Object.keys(s.segs);
+  const data = Object.values(s.segs);
+  const segColors = {Habitual:'#e85d3a',Opportunistic:'#f5a623',Constrained:'#4ecdc4',Disciplined:'#7b68ee',Power:'#ff6b9d',Insulated:'#45b7d1',Transitional:'#96ceb4'};
+  destroyChart('scenarioChart');
+  charts.scenarioChart = new Chart(document.getElementById('scenarioChart'), {
+    type:'bar', data:{ labels, datasets:[{ data, backgroundColor:labels.map(l=>segColors[l]||'#c4a35a'), borderRadius:4 }] },
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#8a8a9a',font:{size:10}},grid:{color:'#1e1e2a'}}, y:{ticks:{color:'#8a8a9a',font:{size:11},callback:v=>v+'%'},grid:{color:'#1e1e2a'}} } }
+  });
+  document.getElementById('scenario-chart-title').textContent = s.name + ' — Segment Contribution';
+  document.getElementById('scenario-driver').textContent = s.driver;
+}
+
+function renderScenarioTable() {
+  const allSegs = ['Habitual','Opportunistic','Constrained','Disciplined','Power','Insulated','Transitional'];
+  const segColors = {Habitual:'#e85d3a',Opportunistic:'#f5a623',Constrained:'#4ecdc4',Disciplined:'#7b68ee',Power:'#ff6b9d',Insulated:'#45b7d1',Transitional:'#96ceb4'};
+  let html = '<table><thead><tr><th>Scenario</th>';
+  allSegs.forEach(s => html += `<th style="color:${segColors[s]};font-size:10px">${s}</th>`);
+  html += '</tr></thead><tbody>';
+  scenarios.forEach(sc => {
+    html += `<tr><td style="font-weight:500">${sc.name}</td>`;
+    allSegs.forEach(s => {
+      const v = sc.segs[s] || 0;
+      const intensity = v/55;
+      html += `<td style="background:${v?`rgba(78,205,196,${intensity*0.3})`:'transparent'};color:${v?'var(--text)':'var(--text-muted)'};font-weight:${v>=30?700:400}">${v?v+'%':'—'}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('scenario-table').innerHTML = html;
+}
+
+// ============ DRIVERS ============
+function initDrivers() {
+  destroyChart('driverRadar'); destroyChart('driverBar');
+  charts.driverRadar = new Chart(document.getElementById('driverRadar'), {
+    type:'radar',
+    data:{ labels:drivers.map(d=>d.name.split(' ').slice(0,2).join(' ')), datasets:[{ label:'Impact', data:drivers.map(d=>d.impact), backgroundColor:'rgba(78,205,196,0.2)', borderColor:'#4ecdc4', borderWidth:2, pointBackgroundColor:'#4ecdc4' }] },
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ r:{ beginAtZero:true, max:100, grid:{color:'#1e1e2a'}, angleLines:{color:'#1e1e2a'}, pointLabels:{color:'#8a8a9a',font:{size:10}}, ticks:{color:'#8a8a9a',font:{size:9},backdropColor:'transparent'} } } }
+  });
+  const sorted = [...drivers].sort((a,b)=>b.impact-a.impact);
+  charts.driverBar = new Chart(document.getElementById('driverBar'), {
+    type:'bar',
+    data:{ labels:sorted.map(d=>d.name), datasets:[{ data:sorted.map(d=>d.impact), backgroundColor:sorted.map((d,i)=>i<3?'#e85d3a':'#4ecdc4'), borderRadius:4 }] },
+    options:{ indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{max:100,ticks:{color:'#8a8a9a',font:{size:11}},grid:{color:'#1e1e2a'}}, y:{ticks:{color:'#8a8a9a',font:{size:10}},grid:{color:'#1e1e2a'}} } }
+  });
+  const container = document.getElementById('driver-cards');
+  container.innerHTML = drivers.map(d => `
+    <div class="driver-card">
+      <div class="driver-header"><span class="driver-name">${d.name}</span><span class="driver-score" style="color:${d.impact>80?'var(--accent1)':'var(--accent3)'}">${d.impact}/100</span></div>
+      <div class="driver-bar"><div class="driver-fill" style="width:${d.impact}%;background:${d.impact>80?'var(--accent1)':'var(--accent3)'}"></div></div>
+      <div class="driver-desc">${d.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ============ SYNTHESIS ============
+function initSynthesis() {
+  const container = document.getElementById('insights-container');
+  container.innerHTML = insights.map((c,i) => `
+    <div class="insight-card">
+      <div class="insight-title">#${i+1}: ${c.title}</div>
+      <div class="insight-text">${c.text}</div>
+    </div>
+  `).join('');
+}
+
+// ============ INIT ============
+window.addEventListener('DOMContentLoaded', initOverview);
+</script>
+</body>
+</html>
